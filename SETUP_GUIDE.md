@@ -320,7 +320,7 @@ ipfs config Addresses.API
 ### Issue: "YouTube OAuth fails"
 
 **Solution**:
-1. Delete `token.pickle` file
+1. Delete `.oauth/token.json` file
 2. Verify `client_secret.json` is correct
 3. Check OAuth consent screen is configured
 4. Ensure YouTube Data API v3 is enabled
@@ -380,3 +380,20 @@ If you encounter issues:
 **You're all set! Start uploading to YouTube and DTube!**
 
 NoblePort Systems - NoblePort.eth
+
+### YouTube credential migration
+
+Legacy pickle files are ignored. Sign in once on the operator workstation
+using the installed-app OAuth client in client_secret.json. Run this in the
+project directory before starting a headless container.
+
+```sh
+python -c "from youtube_uploader import YouTubeUploader; YouTubeUploader().authenticate()"
+```
+
+The new .oauth/token.json holds sensitive, unencrypted Google credentials.
+Protect it like a password. Keep the directory private and writable by the
+service account (UID 1000 in Compose). The default directory is excluded
+from Git, Docker builds and application backups. If YOUTUBE_TOKEN_FILE is
+set, provide an equivalent private JSON path. The server uses one operator
+account for uploads. This does not authenticate visitors to the web app.

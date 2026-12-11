@@ -48,3 +48,5 @@ logs/
 
 # Backups
 backups/
+.oauth/
+.oauth-*

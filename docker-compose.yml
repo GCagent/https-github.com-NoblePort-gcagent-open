@@ -14,7 +14,7 @@ services:
     volumes:
       - ./uploads:/app/uploads
       - ./client_secret.json:/app/client_secret.json:ro
-      - ./token.pickle:/app/token.pickle
+      - ./.oauth:/app/.oauth
       - ipfs-data:/home/appuser/.ipfs
     environment:
       - FLASK_ENV=production

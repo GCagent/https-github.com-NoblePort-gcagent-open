@@ -3,7 +3,7 @@ YouTube API integration for video uploads
 Handles authentication and upload with copyright policy awareness
 """
 import os
-import pickle
+from token_cache import load_token, save_token
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -21,7 +21,7 @@ class YouTubeUploader:
         self.youtube = None
         self.scopes = Config.YOUTUBE_SCOPES
 
-    def authenticate(self, credentials_file='client_secret.json', token_file='token.pickle'):
+    def authenticate(self, credentials_file='client_secret.json', token_file=None):
         """
         Authenticate with YouTube API using OAuth2
 
@@ -32,10 +32,12 @@ class YouTubeUploader:
         Returns:
             bool: True if authentication successful
         """
-        # Load saved credentials if they exist
-        if os.path.exists(token_file):
-            with open(token_file, 'rb') as token:
-                self.credentials = pickle.load(token)
+        token_file = token_file or os.getenv('YOUTUBE_TOKEN_FILE') or '.oauth/token.json'
+        self.youtube = None
+        self.credentials = load_token(
+            token_file,
+            lambda path: Credentials.from_authorized_user_file(path, self.scopes),
+        )
 
         # If credentials are invalid or don't exist, authenticate
         if not self.credentials or not self.credentials.valid:
@@ -55,11 +57,9 @@ class YouTubeUploader:
                 flow = InstalledAppFlow.from_client_secrets_file(
                     credentials_file, self.scopes
                 )
-                self.credentials = flow.run_local_server(port=8080)
+                self.credentials = flow.run_local_server(port=0)
 
-            # Save credentials for future use
-            with open(token_file, 'wb') as token:
-                pickle.dump(self.credentials, token)
+            save_token(token_file, self.credentials)
 
         self.youtube = build('youtube', 'v3', credentials=self.credentials)
         return True

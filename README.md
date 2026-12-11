@@ -378,7 +378,7 @@ for warning in dt_warnings:
 1. Verify `client_secret.json` is in the project directory
 2. Check that YouTube Data API v3 is enabled in Google Cloud Console
 3. Ensure OAuth consent screen is configured
-4. Try deleting `token.pickle` and re-authenticating
+4. Try deleting `.oauth/token.json` and re-authenticating
 
 ### IPFS Connection Issues
 
@@ -456,3 +456,20 @@ This software is provided "as is" without warranty of any kind. The authors are 
 ---
 
 **NoblePort Systems - Empowering Decentralized Content Creation**
+
+### YouTube credential migration
+
+Legacy pickle files are ignored. Sign in once on the operator workstation
+using the installed-app OAuth client in client_secret.json. Run this in the
+project directory before starting a headless container.
+
+```sh
+python -c "from youtube_uploader import YouTubeUploader; YouTubeUploader().authenticate()"
+```
+
+The new .oauth/token.json holds sensitive, unencrypted Google credentials.
+Protect it like a password. Keep the directory private and writable by the
+service account (UID 1000 in Compose). The default directory is excluded
+from Git, Docker builds and application backups. If YOUTUBE_TOKEN_FILE is
+set, provide an equivalent private JSON path. The server uses one operator
+account for uploads. This does not authenticate visitors to the web app.

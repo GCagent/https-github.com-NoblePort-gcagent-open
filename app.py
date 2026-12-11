@@ -64,10 +64,10 @@ def youtube_authenticate():
             'success': True,
             'channel': channel_info
         })
-    except Exception as e:
+    except Exception:
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': 'YouTube sign-in failed. Check the OAuth client and token cache.'
         }), 500
 
 

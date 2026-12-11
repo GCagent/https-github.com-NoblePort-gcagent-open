@@ -3,6 +3,7 @@
 # NoblePort Systems
 
 set -e
+umask 077
 
 APP_DIR="/var/www/video-uploader"
 BACKUP_DIR="/var/backups/video-uploader"
@@ -20,6 +21,7 @@ mkdir -p $BACKUP_DIR
 echo "Backing up application files..."
 tar -czf "$BACKUP_DIR/$BACKUP_NAME-app.tar.gz" \
     -C $APP_DIR \
+    --exclude='.oauth' --exclude='token.pickle' --exclude='token.json' --exclude='client_secret*.json' --exclude='.env' \
     --exclude='venv' \
     --exclude='uploads' \
     --exclude='__pycache__' \

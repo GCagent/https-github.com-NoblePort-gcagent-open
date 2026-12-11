@@ -50,3 +50,5 @@ tests/
 # CI/CD
 .github/
 .gitlab-ci.yml
+.oauth/
+.oauth-*
